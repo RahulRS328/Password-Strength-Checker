@@ -2,8 +2,7 @@
 
 [![Password checker tests](https://github.com/RahulRS328/Password-Strength-Checker/actions/workflows/tests.yml/badge.svg)](https://github.com/RahulRS328/Password-Strength-Checker/actions/workflows/tests.yml)
 
-A Flask app for exploring password strength, generating random passwords and checking for exposure in known breaches. Flask serves the interface. Scoring and generation run in the browser.
-
+Advanced Password Strength Checker — A privacy-focused web application featuring password strength analysis, breach detection, secure password generation and automated CI testing.
 ![Password Lab showing the strength meter and generator with sample data](dashboard.png)
 
 ## Try it locally
