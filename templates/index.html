@@ -1,46 +1,43 @@
-{% extends "base.html" %} {% block content %}
-<h2>Hello, {{ username | default('Guest') }}. 👋</h2>
-<p>
-  Enter a password to analyze its strength and check if it has been exposed in
-  a data breach.
-</p>
-
-<form method="POST" action="{{ url_for('index') }}">
-  <label for="password">Enter Password:</label>
-  <input type="password" id="password" name="password" required />
-  <button type="submit" class="btn">Analyze Password</button>
-</form>
-
-{% if result %}
-<div class="analysis-result">
-  <h3>🔍 Analysis Result</h3>
-  <p>
-    <strong>Score:</strong>
-    {{ result.score }}/4
-  </p>
-
-  <p>
-    <strong>Feedback:</strong>
-    {% if result['remarks'] %}
-    <ul>
-      {% for remark in result['remarks'] %}
-      <li>{{ remark }}</li>
-      {% endfor %}
-    </ul>
-    {% else %}
-    <span class="breach-safe">Excellent password strength! 💪</span>
-    {% endif %}
-  </p>
-
-  <p><strong>Suggestion:</strong> {{ suggestion }}</p>
-
-  <p>
-    <strong>Breach Check:</strong>
-    {% if breached %}
-    <span class="breach-found"> ⚠️ Found in known data breaches </span>
-    {% else %}
-    <span class="breach-safe"> ✅ Safe — not found </span>
-    {% endif %}
-  </p>
-</div>
-{% endif %} {% endblock %}
+{% extends "base.html" %}
+{% block content %}
+  <h1>Password strength checker</h1>
+  <p>Try a sample password or generate a new one. Scoring runs in this browser.</p>
+  <noscript>Enable JavaScript to use local analysis.</noscript>
+  <div class="layout">
+    <section>
+      <div class="row">
+        <label for="password">Password</label>
+        <button class="quiet" id="clear">Clear</button>
+      </div>
+      <div class="field">
+        <input type="password" id="password" placeholder="Enter a sample password"
+               autocomplete="off" spellcheck="false" autocapitalize="off" autocorrect="off">
+        <button id="reveal" aria-controls="password">Show</button>
+      </div>
+      <div class="row result">
+        <strong id="rating" role="status">Waiting for input</strong>
+        <span id="length">0 characters</span>
+      </div>
+      <div id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <p id="advice">Long, unique passwords are harder to guess. Avoid names, dates and repeated patterns.</p>
+      <hr>
+      <h2>Exposure check</h2>
+      <p>Optional. Send only the first five characters of the password’s SHA-1 hash to Have I Been Pwned. The match happens locally.</p>
+      <button id="lookup" disabled>Check for breaches</button>
+      <p id="exposure" role="status"></p>
+    </section>
+    <aside>
+      <h2>Generate a password</h2>
+      <p>Use your browser’s secure random generator to create a fresh password.</p>
+      <div class="row">
+        <label for="size">Length</label><output id="count" for="size">24</output>
+      </div>
+      <input id="size" type="range" min="16" max="64" value="24">
+      <label class="option"><input type="checkbox" id="symbols" checked> Include symbols</label>
+      <button class="primary" id="generate">Generate password</button>
+      <button id="copy" disabled>Copy password</button>
+      <p role="status" id="message"></p>
+    </aside>
+  </div>
+  <footer>Strength is an estimate. Use a different password for each account and store it in a password manager.</footer>
+{% endblock %}

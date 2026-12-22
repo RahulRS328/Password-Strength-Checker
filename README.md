@@ -1,85 +1,46 @@
-# 🔐 Advanced Password Strength Checker
+# Password Strength Checker
 
-A modern **Flask-based web app** that helps you test, analyze, and improve your passwords.  
-It gives you a **strength score**, **security analysis**, and **suggestions** to make your password stronger — all in a clean web interface.
+[![Password checker tests](https://github.com/RahulRS328/Password-Strength-Checker/actions/workflows/tests.yml/badge.svg)](https://github.com/RahulRS328/Password-Strength-Checker/actions/workflows/tests.yml)
 
----
+A Flask app for exploring password strength, generating random passwords and checking for exposure in known breaches. Flask serves the interface. Scoring and generation run in the browser.
 
-## 🚀 Features
+![Password Lab showing the strength meter and generator with sample data](dashboard.png)
 
-✅ Password strength analysis  
-✅ Password breach check (using HaveIBeenPwned API - optional)  
-✅ Suggestions for stronger passwords  
-✅ Login / Welcome screen  
-✅ Responsive web interface (works on any browser)  
+## Try it locally
 
----
+Use Python 3.12 and a modern browser.
 
-## 🛠️ Installation & Setup
-
-Follow these simple steps to run it locally 👇
-
-### 1️⃣ Clone the Repository
-```bash
+```sh
 git clone https://github.com/RahulRS328/Password-Strength-Checker.git
 cd Password-Strength-Checker
+python -m venv .venv
 ```
 
-### 2️⃣ Create a Virtual Environment (Recommended)
-```
-python3 -m venv venv
-source venv/bin/activate     # On Linux / macOS
-# OR
-venv\Scripts\activate        # On Windows
-```
-### 3️⃣ Install Dependencies
-```
-pip install -r requirements.txt
-```
-### 4️⃣ Run the Application
-```
+Activate the environment with `.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` on macOS and Linux.
+
+```sh
+python -m pip install -r requirements.txt
 python app.py
-
-Then open your browser and visit 👉
-http://127.0.0.1:5000/
 ```
-### 🧠 Usage
+
+Open [localhost](http://127.0.0.1:5000/). Try a sample like `Password123!` and compare its feedback with a generated password.
+
+## What happens to your input
+
+- **Scoring** uses a local copy of [zxcvbn 4.4.2](https://github.com/dropbox/zxcvbn) to recognize common words, repetitions, sequences and dates. The meter shows five estimates. Inputs over 100 characters remain intact and are marked unscored.
+- **Generation** uses Web Crypto random values with rejection sampling. Choose 16–64 characters and whether to include symbols. Copy writes the result to your system clipboard.
+- **Exposure checks** run only on request. The browser sends the first five characters of the SHA-1 digest to the [Pwned Passwords range API](https://haveibeenpwned.com/API/v3#SearchingPwnedPasswordsByRange) with response padding. The service sees the prefix and your network address. Matching happens locally. No match only describes this dataset.
+- **Clearing** masks the field and discards the displayed analysis. It does not clear your system clipboard. The app uses no credential database, login or browser storage.
+
+## Tests
+
+Run the Flask tests with Python and the client tests with Node.js 24.
+
+```sh
+python -m unittest discover -v
+node --test
 ```
-Run the Flask app.
 
-Enter your password on the main page.
+GitHub Actions runs both suites on pushes and pull requests. Tests cover the page and headers, common patterns, input limits, random generation settings, prefix-only requests, padding and service errors. Breach responses are mocked.
 
-Click “Analyze Password” to view:
-
-Strength score (0–4)
-
-Feedback message
-
-Suggestions for improvement
-
-Optional breach check
-```
-### 📂 Project Structure
-```
-Password-Strength-Checker/
-│
-├── app.py                  # Main Flask app
-├── analysis.py             # Password analysis logic
-├── requirements.txt        # Python dependencies
-├── templates/              # HTML templates
-│   ├── base.html
-│   ├── login.html
-│   └── index.html
-├── static/
-│   └── style.css           # Frontend styling
-└── README.md               # Project documentation
-```
-### 🤝 Contributing
-
-Pull requests are welcome!
-If you’d like to improve this project, fork it and submit a PR.
-
-🧑‍💻 Author
-
-Rahul R S
-📘 [GitHub Profile](https://github.com/RahulRS328)
+The bundled zxcvbn browser distribution is included under its [MIT license](static/vendor/LICENSE.txt).
